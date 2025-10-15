@@ -20,17 +20,29 @@ namespace wEvaluación
         private void btnProbar_Click(object sender, EventArgs e)
         {
             lstResumen.Items.Clear();
-            var items = new List<Dispositivo>
-                {
-                    new Laptop { Nombre = txtNombre.Text, CostoBase = double.TryParse(txtCosto.Text, out var c1) ? c1 : 0 },
-                    new Tablet { Nombre = txtNombre.Text, CostoBase = double.TryParse(txtCosto.Text, out var c2) ? c2 : 0 },
-                    new Celular { Nombre = txtNombre.Text, CostoBase = double.TryParse(txtCosto.Text, out var c3) ? c3 : 0 }
-                };
 
-            foreach (var d in items)
+            //Se realizan validaciones basicas
+            if (!double.TryParse(txtCosto.Text, out double costo))
             {
-                lstResumen.Items.Add($"{d.GetType().Name} = {d.CalcularMantenimiento()}");
+                MessageBox.Show("Por favor ingresa un costo válido.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
+
+            string nombre = txtNombre.Text.ToLower().Trim();
+            if (nombre != "laptop" && nombre != "celular" && nombre != "tablet")
+            {
+                MessageBox.Show("Se debe ingresar un nombre valido.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            //Se crea el dispositivo y se calcula el costo de su mantenimiento
+            // Antes para crear cada dispositivo no se usaba el patron de diseño factory, lo que hacia que el codigo
+            // se viera desorganizado y menos legible.
+            // Aunque el formulario tenga un listbox, este solo muestra un resultado, seria mas adecuado un label o textbox en readonly.
+            Dispositivo dispositivo = DispositivoFactory.CrearDispositivo(nombre, costo);
+
+            double mantenimiento = dispositivo.CalcularMantenimiento();
+            lstResumen .Items.Add("Costo de mantenimiento de " + nombre + ": " + mantenimiento);
         }
     }
 }
